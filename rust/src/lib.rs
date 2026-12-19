@@ -13,7 +13,7 @@ pub struct Reason { pub level: String, pub found: String, pub rule: String, pub 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct CheckResult { pub verdict: String, pub certified: bool, pub reasons: Vec<Reason> }
 fn accents(s: &str) -> String {
-    s.chars().map(|c| RULES["accents"].get(c.to_string()).and_then(Value::as_str).map(str::to_owned).unwrap_or_else(|| c.to_string())).collect()
+    s.chars().map(|c| RULES["accents"].get(c.to_string().as_str()).and_then(Value::as_str).map(str::to_owned).unwrap_or_else(|| c.to_string())).collect()
 }
 pub fn normalize(s: &str) -> String {
     let entities = rx(r"&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z]+));");
@@ -31,7 +31,7 @@ pub fn normalize(s: &str) -> String {
     });
     let pre: String = accents(&decoded).nfkc().collect();
     let out = accents(&pre.replace('İ',"i").to_lowercase()).replace('_'," ");
-    let out = rx(ARABIC_E).replace_all(&out,"e");
+    let out = rx(ARABIC_E).replace_all(&out,"e").into_owned();
     rx(MIXED).replace_all(&out, |c: &Captures| {
         let w = &c[0]; let len = w.chars().count(); let lat = w.chars().filter(|c| c.is_ascii_lowercase()).count();
         if lat == 0 || lat == len { return w.to_owned(); }
@@ -111,3 +111,21 @@ const GELATIN_WORD: &str = r###"gelatin|j[ae]latii?n|جيلاتين|젤라틴|ج
 const NAMED_CODE: &str = r###"(?<![a-z0-9])(?:e|ins(?: no\.?)?)[ .\-–]{0,2}(472[a-f]|47[1-7]|48[1-3]|49[1-5]|57[02])(?![0-9a-z])"###;
 const NAMED_E471: &str = r###"(?<![a-z0-9_])mono[- ]*(?:(?:et|and|und|en|y|e|ve|ja|og|och|a|es|i|or|&)[- ]*)?di-?gl[iy][cs]eri[dt]"###;
 const BLANK: &str = r###"[\s\x1c-\x1f\x85\u{00ad}\u{180e}\u{200b}-\u{200f}\u{202a}-\u{202e}\u{2060}-\u{2064}\u{2066}-\u{2069}\u{feff}]"###;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_shared_pattern_compiles() {
+        let mut errors = Vec::new();
+        for section in ["rules", "exceptions", "rewrites", "flavourings"] {
+            for (index, rule) in arr(&RULES[section]).iter().enumerate() {
+                if let Err(error) = Regex::new(st(&rule["pattern"])) {
+                    errors.push(format!("{section}[{index}] {}: {error}", rule["id"]));
+                }
+            }
+        }
+        assert!(errors.is_empty(), "{}", errors.join("\n"));
+    }
+}
