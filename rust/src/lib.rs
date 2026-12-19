@@ -1,0 +1,113 @@
+use fancy_regex::{Regex, Captures};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::{collections::HashSet, sync::LazyLock};
+use unicode_normalization::UnicodeNormalization;
+
+static RULES: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("../rules.json")).expect("valid shared rules"));
+fn rx(p: &str) -> Regex { Regex::new(p).unwrap_or_else(|e| panic!("pattern {p}: {e}")) }
+fn st(v: &Value) -> &str { v.as_str().expect("string rule field") }
+fn arr(v: &Value) -> &[Value] { v.as_array().expect("array rule field") }
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Reason { pub level: String, pub found: String, pub rule: String, pub explanation: Value }
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct CheckResult { pub verdict: String, pub certified: bool, pub reasons: Vec<Reason> }
+fn accents(s: &str) -> String {
+    s.chars().map(|c| RULES["accents"].get(c.to_string()).and_then(Value::as_str).map(str::to_owned).unwrap_or_else(|| c.to_string())).collect()
+}
+pub fn normalize(s: &str) -> String {
+    let entities = rx(r"&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z]+));");
+    let decoded = entities.replace_all(s, |c: &Captures| {
+        if let Some(n) = c.get(3) {
+            let name = n.as_str().to_lowercase();
+            match name.as_str() {
+                "shy" => "\u{ad}".into(), "nbsp" => " ".into(), "amp" => "&".into(), "quot" => "\"".into(), "apos" => "'".into(), "lt" => "<".into(), "gt" => ">".into(), "szlig" => "ss".into(), "aelig" => "ae".into(), "oelig" => "oe".into(),
+                _ => if rx(r"^[a-zA-Z](?:grave|acute|circ|uml|tilde|cedil|ring|slash|caron|breve|ogon|macr|dot|dblac)$").is_match(n.as_str()).unwrap() { n.as_str()[..1].into() } else { c[0].into() }
+            }
+        } else {
+            let cp = if let Some(d) = c.get(1) { d.as_str().parse::<u32>().ok() } else { c.get(2).and_then(|h| u32::from_str_radix(h.as_str(),16).ok()) };
+            cp.filter(|n| *n != 0).and_then(char::from_u32).map(|ch| ch.to_string()).unwrap_or_else(|| c[0].into())
+        }
+    });
+    let pre: String = accents(&decoded).nfkc().collect();
+    let out = accents(&pre.replace('İ',"i").to_lowercase()).replace('_'," ");
+    let out = rx(ARABIC_E).replace_all(&out,"e");
+    rx(MIXED).replace_all(&out, |c: &Captures| {
+        let w = &c[0]; let len = w.chars().count(); let lat = w.chars().filter(|c| c.is_ascii_lowercase()).count();
+        if lat == 0 || lat == len { return w.to_owned(); }
+        let (from,to) = if 2*lat >= len { ("аеорсухіјѕ","aeopcyxijs") } else { ("aeopcyxijs","аеорсухіјѕ") };
+        w.chars().map(|ch| from.chars().position(|x| x==ch).and_then(|i| to.chars().nth(i)).unwrap_or(ch)).collect()
+    }).into_owned()
+}
+struct Compiled { rules: Vec<Regex>, exceptions: Vec<Regex>, rewrites: Vec<Regex>, flavours: Vec<Regex> }
+static COMPILED: LazyLock<Compiled> = LazyLock::new(|| {
+    let compile = |key: &str| arr(&RULES[key]).iter().map(|v| rx(st(&v["pattern"]))).collect();
+    Compiled { rules: compile("rules"), exceptions: compile("exceptions"), rewrites: compile("rewrites"), flavours: compile("flavourings") }
+});
+fn scan(text: &str, additives: &[&str]) -> Vec<Reason> {
+    let mut text = text.to_owned();
+    for ex in &COMPILED.exceptions { text = ex.replace_all(&text," ").into_owned(); }
+    for (w,re) in arr(&RULES["rewrites"]).iter().zip(&COMPILED.rewrites) {
+        text = re.replace_all(&text, |c: &Captures| {
+            if let Some(k) = w["keep"].as_u64() { format!(" {} ", c.get(k as usize).map(|m| m.as_str()).unwrap_or("")) }
+            else { st(&w["replace"]).replacen("{0}", (1..c.len()).filter_map(|i| c.get(i)).map(|m| m.as_str()).find(|s| !s.is_empty()).unwrap_or(""),1) }
+        }).into_owned();
+    }
+    for (f,re) in arr(&RULES["flavourings"]).iter().zip(&COMPILED.flavours) {
+        let groups: Vec<usize> = if let Some(n)=f["group"].as_u64() { vec![n as usize] } else { arr(&f["group"]).iter().map(|v| v.as_u64().unwrap() as usize).collect() };
+        text = re.replace_all(&text, |c: &Captures| format!("arome_alcool_{}",groups.iter().filter_map(|i| c.get(*i)).map(|m| m.as_str()).find(|s| !s.is_empty()).unwrap_or(""))).into_owned();
+    }
+    let codes = additives.iter().map(|a| a.replacen("en:","",1).replacen("fr:","",1)).collect::<Vec<_>>().join(" ");
+    let target = format!("{} {}",text,normalize(&codes));
+    let mut seen = HashSet::new(); let mut reasons = Vec::new();
+    for (r,re) in arr(&RULES["rules"]).iter().zip(&COMPILED.rules) {
+        for m in re.find_iter(&target) {
+            let mut found = m.expect("rule matching failed").as_str().trim().to_owned();
+            for (p,replacement) in [(r"^arome_(?:alcool|viande)_(\w+)$","$1 flavouring"),(r"^levure_biere$","brewer's yeast"),(r"^(root|birch|ginger)_beer$","$1 beer"),(r"^(malz|ingwer|gember)_bier$","$1bier")] { found=rx(p).replace_all(&found,replacement).into_owned(); }
+            let level=st(&r["level"]).to_owned();
+            if seen.insert((level.clone(),found.clone())) { reasons.push(Reason { level,found,rule:st(&r["id"]).into(),explanation:r["explanation"].clone() }); }
+        }
+    }
+    reasons
+}
+fn search(ingredients: &str, additives: &[&str]) -> Vec<Reason> {
+    let text=normalize(ingredients);
+    let joined=rx(INVISIBLE).replace_all(&rx(LINE_HYPHEN).replace_all(&text,""),"").into_owned();
+    let mut reasons=scan(&joined,additives);
+    if joined!=text {
+        for r in scan(&rx(INVISIBLE).replace_all(&text,"|"),additives) {
+            if !reasons.iter().any(|o| o.level==r.level && o.found==r.found) { reasons.push(r); }
+        }
+    }
+    if reasons.iter().any(|r| r.level=="haram" && rx(GELATIN_WORD).is_match(&r.found).unwrap()) { reasons.retain(|r| !(r.level=="doubtful" && r.rule=="gelatin")); }
+    let all=reasons.clone();
+    reasons.retain(|r| !all.iter().any(|o| o.level==r.level && o.found.len()>r.found.len() && o.found.contains(&r.found)));
+    reasons
+}
+fn tag_code(s: &str) -> String { s.split_once(':').map(|(_,v)|v).unwrap_or(s).trim().to_lowercase() }
+pub fn check(ingredients: &str, labels: &[&str], additives: &[&str], tags: &[&str]) -> CheckResult {
+    let normalized=normalize(ingredients);
+    let mut named: HashSet<String>=rx(NAMED_CODE).captures_iter(&normalized).map(|m| format!("e{}",&m.unwrap()[1])).collect();
+    if rx(NAMED_E471).is_match(&normalized).unwrap() { named.insert("e471".into()); }
+    let additives: Vec<_>=additives.iter().copied().filter(|a| !named.contains(&tag_code(a))).collect();
+    let tags: Vec<_>=tags.iter().copied().filter(|a| !named.contains(&tag_code(a))).collect();
+    let mut reasons=search(ingredients,&additives);
+    if !tags.is_empty() {
+        let text=tags.iter().map(|t| t.split_once(':').map(|(_,v)|v).unwrap_or(t).replace('-'," ")).collect::<Vec<_>>().join(", ");
+        for r in search(&text,&[]) { if !reasons.iter().any(|o| o.rule==r.rule) { reasons.push(r); } }
+    }
+    let certified=labels.iter().any(|l| arr(&RULES["halal_labels"]).iter().any(|v| st(v)==l.to_lowercase()));
+    let empty=rx(BLANK).replace_all(ingredients,"").is_empty() && additives.is_empty() && tags.is_empty();
+    let (mut haram,doubtful):(Vec<_>,Vec<_>)=reasons.into_iter().partition(|r| r.level=="haram");
+    let (verdict,reasons)=if !haram.is_empty() { haram.extend(doubtful); ("haram",haram) } else if certified { ("halal_certified",doubtful) } else if empty { ("unknown",vec![]) } else if !doubtful.is_empty() { ("doubtful",doubtful) } else { ("no_forbidden",vec![]) };
+    CheckResult { verdict:verdict.into(),certified,reasons }
+}
+
+const ARABIC_E: &str = r###"(?<![0-9a-zªµºÀ-ÖØ-öø-ɏͰ-ϿЀ-ԯؠ-ؿف-ي٠-٩ٮ-ۓەۮ-ۿݐ-ݿࡰ-ࣿ\u{00ad}\u{200b}-\u{200f}])[إأا][يىی][ .\-–]{0,2}(?=[0-9])(?![0-9]+(?:[.,][0-9]+)?[ \t]*(?:%|(?:كيلو|سعر|کیلو|کالری|میلی|لیتر|درصد|عدد)|(?:غ|غم|غرام|جم|جرام|مغ|ملغ|مل|ملل|كغ|كجم|لتر|ل|گرم|گ)(?![ء-يٮ-ۓەۺ-ۿݐ-ݿ])|(?:g|mg|ml|kg|kcal|cal|l)(?![a-z])))"###;
+const MIXED: &str = r###"[a-zа-яёіјѕ]+"###;
+const INVISIBLE: &str = r###"[\u{00ad}\u{180e}\u{200b}-\u{200f}\u{202a}-\u{202e}\u{2060}-\u{2064}\u{2066}-\u{2069}\u{feff}]"###;
+const LINE_HYPHEN: &str = r###"(?<=[a-z\u{00df}-\u{024f}\u{0370}-\u{03ff}\u{0400}-\u{04ff}])[-\u{00ad}][ \t]*(?:\r?\n[ \t]*)+(?=[a-z\u{00df}-\u{024f}\u{0370}-\u{03ff}\u{0400}-\u{04ff}])"###;
+const GELATIN_WORD: &str = r###"gelatin|j[ae]latii?n|جيلاتين|젤라틴|جیلاتین|জেলাটিন|जिलेट[िी]न"###;
+const NAMED_CODE: &str = r###"(?<![a-z0-9])(?:e|ins(?: no\.?)?)[ .\-–]{0,2}(472[a-f]|47[1-7]|48[1-3]|49[1-5]|57[02])(?![0-9a-z])"###;
+const NAMED_E471: &str = r###"(?<![a-z0-9_])mono[- ]*(?:(?:et|and|und|en|y|e|ve|ja|og|och|a|es|i|or|&)[- ]*)?di-?gl[iy][cs]eri[dt]"###;
+const BLANK: &str = r###"[\s\x1c-\x1f\x85\u{00ad}\u{180e}\u{200b}-\u{200f}\u{202a}-\u{202e}\u{2060}-\u{2064}\u{2066}-\u{2069}\u{feff}]"###;
