@@ -49,7 +49,7 @@ pub fn normalize(s: &str) -> String {
             let name = n.as_str().to_lowercase();
             match name.as_str() {
                 "shy" => "\u{ad}".into(), "nbsp" => " ".into(), "amp" => "&".into(), "quot" => "\"".into(), "apos" => "'".into(), "lt" => "<".into(), "gt" => ">".into(), "szlig" => "ss".into(), "aelig" => "ae".into(), "oelig" => "oe".into(),
-                _ => if rx(r"^[a-zA-Z](?:grave|acute|circ|uml|tilde|cedil|ring|slash|caron|breve|ogon|macr|dot|dblac)$").is_match(n.as_str()).unwrap() { n.as_str()[..1].into() } else { c[0].into() }
+                _ => if NAMED_ACCENT_RX.is_match(n.as_str()).unwrap() { n.as_str()[..1].into() } else { c[0].into() }
             }
         } else {
             let cp = if let Some(d) = c.get(1) { d.as_str().parse::<u32>().ok() } else { c.get(2).and_then(|h| u32::from_str_radix(h.as_str(),16).ok()) };
@@ -154,9 +154,19 @@ mod tests {
 
     #[test]
     fn adjacent_non_ascii_e_numbers() {
-        for input in ["乳化剤E471、砂糖", "مستحلبE471، سكر"] {
+        for input in ["乳化剤E471、砂糖", "مستحلبE471، سكر", "乳化剤E120、砂糖", "着色料E120、水", "糖E120", "色素E120", "増粘剤E441", "ゲル化剤E441", "白糖E471乳化剂", "مستحلبE472e", "ملونE120، ماء"] {
             assert_eq!(check(input, &[], &[], &[]).verdict, "doubtful", "{input}");
         }
+    }
+
+    #[test]
+    fn ascii_escape_conversion() {
+        assert!(rx(r"\be471\b").is_match("乳化剤e471、").unwrap());
+        assert!(!rx(r"\be471\b").is_match("xe471").unwrap());
+        assert!(rx(r"\B471").is_match("e471").unwrap());
+        assert!(!rx(r"\d").is_match("١").unwrap());
+        assert!(!rx(r"[\w]").is_match("乳").unwrap());
+        assert!(rx(r"\\b").is_match(r"\b").unwrap());
     }
 
     #[test]
@@ -196,3 +206,5 @@ static NAMED_E471_RX: LazyLock<Regex> = LazyLock::new(|| rx(NAMED_E471));
 static BLANK_RX: LazyLock<Regex> = LazyLock::new(|| rx(BLANK));
 
 static MARKER_RX: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| [(r"^arome_(?:alcool|viande)_(\w+)$","$1 flavouring"),(r"^levure_biere$","brewer's yeast"),(r"^(root|birch|ginger)_beer$","$1 beer"),(r"^(malz|ingwer|gember)_bier$","${1}bier")].into_iter().map(|(p, replacement)| (rx(p), replacement)).collect());
+
+static NAMED_ACCENT_RX: LazyLock<Regex> = LazyLock::new(|| rx(r"^[a-zA-Z](?:grave|acute|circ|uml|tilde|cedil|ring|slash|caron|breve|ogon|macr|dot|dblac)$"));
