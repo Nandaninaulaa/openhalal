@@ -63,7 +63,7 @@ fn scan(text: &str, additives: &[&str]) -> Vec<Reason> {
     for (r,re) in arr(&RULES["rules"]).iter().zip(&COMPILED.rules) {
         for m in re.find_iter(&target) {
             let mut found = m.expect("rule matching failed").as_str().trim().to_owned();
-            for (p,replacement) in [(r"^arome_(?:alcool|viande)_(\w+)$","$1 flavouring"),(r"^levure_biere$","brewer's yeast"),(r"^(root|birch|ginger)_beer$","$1 beer"),(r"^(malz|ingwer|gember)_bier$","$1bier")] { found=rx(p).replace_all(&found,replacement).into_owned(); }
+            for (p,replacement) in [(r"^arome_(?:alcool|viande)_(\w+)$","$1 flavouring"),(r"^levure_biere$","brewer's yeast"),(r"^(root|birch|ginger)_beer$","$1 beer"),(r"^(malz|ingwer|gember)_bier$","${1}bier")] { found=rx(p).replace_all(&found,replacement).into_owned(); }
             let level=st(&r["level"]).to_owned();
             if seen.insert((level.clone(),found.clone())) { reasons.push(Reason { level,found,rule:st(&r["id"]).into(),explanation:r["explanation"].clone() }); }
         }
@@ -81,7 +81,7 @@ fn search(ingredients: &str, additives: &[&str]) -> Vec<Reason> {
     }
     if reasons.iter().any(|r| r.level=="haram" && rx(GELATIN_WORD).is_match(&r.found).unwrap()) { reasons.retain(|r| !(r.level=="doubtful" && r.rule=="gelatin")); }
     let all=reasons.clone();
-    reasons.retain(|r| !all.iter().any(|o| o.level==r.level && o.found.len()>r.found.len() && o.found.contains(&r.found)));
+    reasons.retain(|r| !all.iter().any(|o| o.level==r.level && o.found.encode_utf16().count()>r.found.encode_utf16().count() && o.found.contains(&r.found)));
     reasons
 }
 fn tag_code(s: &str) -> String { s.split_once(':').map(|(_,v)|v).unwrap_or(s).trim().to_lowercase() }
@@ -115,6 +115,13 @@ const BLANK: &str = r###"[\s\x1c-\x1f\x85\u{00ad}\u{180e}\u{200b}-\u{200f}\u{202
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn marker_capture_keeps_prefix() {
+        assert_eq!(rx(r"^(malz|ingwer|gember)_bier$").replace_all("malz_bier", "${1}bier"), "malzbier");
+        assert_eq!(rx(r"^(malz|ingwer|gember)_bier$").replace_all("ingwer_bier", "${1}bier"), "ingwerbier");
+        assert_eq!(rx(r"^(malz|ingwer|gember)_bier$").replace_all("gember_bier", "${1}bier"), "gemberbier");
+    }
 
     #[test]
     fn every_shared_pattern_compiles() {
