@@ -43,8 +43,8 @@ fn accents(s: &str) -> String {
     s.chars().map(|c| RULES["accents"].get(c.to_string().as_str()).and_then(Value::as_str).map(str::to_owned).unwrap_or_else(|| c.to_string())).collect()
 }
 pub fn normalize(s: &str) -> String {
-    let entities = rx(r"&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z]+));");
-    let decoded = entities.replace_all(s, |c: &Captures| {
+    static ENTITIES: LazyLock<Regex> = LazyLock::new(|| rx(r"&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z]+));"));
+    let decoded = ENTITIES.replace_all(s, |c: &Captures| {
         if let Some(n) = c.get(3) {
             let name = n.as_str().to_lowercase();
             match name.as_str() {
@@ -58,8 +58,8 @@ pub fn normalize(s: &str) -> String {
     });
     let pre: String = accents(&decoded).nfkc().collect();
     let out = accents(&pre.replace('İ',"i").to_lowercase()).replace('_'," ");
-    let out = rx(ARABIC_E).replace_all(&out,"e").into_owned();
-    rx(MIXED).replace_all(&out, |c: &Captures| {
+    let out = ARABIC_E_RX.replace_all(&out,"e").into_owned();
+    MIXED_RX.replace_all(&out, |c: &Captures| {
         let w = &c[0]; let len = w.chars().count(); let lat = w.chars().filter(|c| c.is_ascii_lowercase()).count();
         if lat == 0 || lat == len { return w.to_owned(); }
         let (from,to) = if 2*lat >= len { ("аеорсухіјѕ","aeopcyxijs") } else { ("aeopcyxijs","аеорсухіјѕ") };
@@ -90,7 +90,7 @@ fn scan(text: &str, additives: &[&str]) -> Vec<Reason> {
     for (r,re) in arr(&RULES["rules"]).iter().zip(&COMPILED.rules) {
         for m in re.find_iter(&target) {
             let mut found = m.expect("rule matching failed").as_str().trim().to_owned();
-            for (p,replacement) in [(r"^arome_(?:alcool|viande)_(\w+)$","$1 flavouring"),(r"^levure_biere$","brewer's yeast"),(r"^(root|birch|ginger)_beer$","$1 beer"),(r"^(malz|ingwer|gember)_bier$","${1}bier")] { found=rx(p).replace_all(&found,replacement).into_owned(); }
+            for (pattern,replacement) in MARKER_RX.iter() { found=pattern.replace_all(&found,*replacement).into_owned(); }
             let level=st(&r["level"]).to_owned();
             if seen.insert((level.clone(),found.clone())) { reasons.push(Reason { level,found,rule:st(&r["id"]).into(),explanation:r["explanation"].clone() }); }
         }
@@ -99,14 +99,14 @@ fn scan(text: &str, additives: &[&str]) -> Vec<Reason> {
 }
 fn search(ingredients: &str, additives: &[&str]) -> Vec<Reason> {
     let text=normalize(ingredients);
-    let joined=rx(INVISIBLE).replace_all(&rx(LINE_HYPHEN).replace_all(&text,""),"").into_owned();
+    let joined=INVISIBLE_RX.replace_all(&LINE_HYPHEN_RX.replace_all(&text,""),"").into_owned();
     let mut reasons=scan(&joined,additives);
     if joined!=text {
-        for r in scan(&rx(INVISIBLE).replace_all(&text,"|"),additives) {
+        for r in scan(&INVISIBLE_RX.replace_all(&text,"|"),additives) {
             if !reasons.iter().any(|o| o.level==r.level && o.found==r.found) { reasons.push(r); }
         }
     }
-    if reasons.iter().any(|r| r.level=="haram" && rx(GELATIN_WORD).is_match(&r.found).unwrap()) { reasons.retain(|r| !(r.level=="doubtful" && r.rule=="gelatin")); }
+    if reasons.iter().any(|r| r.level=="haram" && GELATIN_WORD_RX.is_match(&r.found).unwrap()) { reasons.retain(|r| !(r.level=="doubtful" && r.rule=="gelatin")); }
     let all=reasons.clone();
     reasons.retain(|r| !all.iter().any(|o| o.level==r.level && o.found.encode_utf16().count()>r.found.encode_utf16().count() && o.found.contains(&r.found)));
     reasons
@@ -114,8 +114,8 @@ fn search(ingredients: &str, additives: &[&str]) -> Vec<Reason> {
 fn tag_code(s: &str) -> String { s.split_once(':').map(|(_,v)|v).unwrap_or(s).trim().to_lowercase() }
 pub fn check(ingredients: &str, labels: &[&str], additives: &[&str], tags: &[&str]) -> CheckResult {
     let normalized=normalize(ingredients);
-    let mut named: HashSet<String>=rx(NAMED_CODE).captures_iter(&normalized).map(|m| format!("e{}",&m.unwrap()[1])).collect();
-    if rx(NAMED_E471).is_match(&normalized).unwrap() { named.insert("e471".into()); }
+    let mut named: HashSet<String>=NAMED_CODE_RX.captures_iter(&normalized).map(|m| format!("e{}",&m.unwrap()[1])).collect();
+    if NAMED_E471_RX.is_match(&normalized).unwrap() { named.insert("e471".into()); }
     let additives: Vec<_>=additives.iter().copied().filter(|a| !named.contains(&tag_code(a))).collect();
     let tags: Vec<_>=tags.iter().copied().filter(|a| !named.contains(&tag_code(a))).collect();
     let mut reasons=search(ingredients,&additives);
@@ -124,7 +124,7 @@ pub fn check(ingredients: &str, labels: &[&str], additives: &[&str], tags: &[&st
         for r in search(&text,&[]) { if !reasons.iter().any(|o| o.rule==r.rule) { reasons.push(r); } }
     }
     let certified=labels.iter().any(|l| arr(&RULES["halal_labels"]).iter().any(|v| st(v)==l.to_lowercase()));
-    let empty=rx(BLANK).replace_all(ingredients,"").is_empty() && additives.is_empty() && tags.is_empty();
+    let empty=BLANK_RX.replace_all(ingredients,"").is_empty() && additives.is_empty() && tags.is_empty();
     let (mut haram,doubtful):(Vec<_>,Vec<_>)=reasons.into_iter().partition(|r| r.level=="haram");
     let (verdict,reasons)=if !haram.is_empty() { haram.extend(doubtful); ("haram",haram) } else if certified { ("halal_certified",doubtful) } else if empty { ("unknown",vec![]) } else if !doubtful.is_empty() { ("doubtful",doubtful) } else { ("no_forbidden",vec![]) };
     CheckResult { verdict:verdict.into(),certified,reasons }
@@ -145,6 +145,8 @@ mod tests {
 
     #[test]
     fn marker_capture_keeps_prefix() {
+        let result = check("Malzbier", &[], &[], &[]);
+        assert!(result.reasons.iter().any(|reason| reason.found == "malzbier"));
         assert_eq!(rx(r"^(malz|ingwer|gember)_bier$").replace_all("malz_bier", "${1}bier"), "malzbier");
         assert_eq!(rx(r"^(malz|ingwer|gember)_bier$").replace_all("ingwer_bier", "${1}bier"), "ingwerbier");
         assert_eq!(rx(r"^(malz|ingwer|gember)_bier$").replace_all("gember_bier", "${1}bier"), "gemberbier");
@@ -176,3 +178,21 @@ mod tests {
         assert!(errors.is_empty(), "{}", errors.join("\n"));
     }
 }
+
+static ARABIC_E_RX: LazyLock<Regex> = LazyLock::new(|| rx(ARABIC_E));
+
+static MIXED_RX: LazyLock<Regex> = LazyLock::new(|| rx(MIXED));
+
+static INVISIBLE_RX: LazyLock<Regex> = LazyLock::new(|| rx(INVISIBLE));
+
+static LINE_HYPHEN_RX: LazyLock<Regex> = LazyLock::new(|| rx(LINE_HYPHEN));
+
+static GELATIN_WORD_RX: LazyLock<Regex> = LazyLock::new(|| rx(GELATIN_WORD));
+
+static NAMED_CODE_RX: LazyLock<Regex> = LazyLock::new(|| rx(NAMED_CODE));
+
+static NAMED_E471_RX: LazyLock<Regex> = LazyLock::new(|| rx(NAMED_E471));
+
+static BLANK_RX: LazyLock<Regex> = LazyLock::new(|| rx(BLANK));
+
+static MARKER_RX: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| [(r"^arome_(?:alcool|viande)_(\w+)$","$1 flavouring"),(r"^levure_biere$","brewer's yeast"),(r"^(root|birch|ginger)_beer$","$1 beer"),(r"^(malz|ingwer|gember)_bier$","${1}bier")].into_iter().map(|(p, replacement)| (rx(p), replacement)).collect());
