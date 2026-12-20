@@ -1,11 +1,38 @@
-use fancy_regex::{Regex, Captures};
+use fancy_regex::{Regex, RegexBuilder, Captures};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{collections::HashSet, sync::LazyLock};
 use unicode_normalization::UnicodeNormalization;
 
 static RULES: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("../rules.json")).expect("valid shared rules"));
-fn rx(p: &str) -> Regex { Regex::new(p).unwrap_or_else(|e| panic!("pattern {p}: {e}")) }
+const WB: &str = r"(?:(?<=[0-9A-Za-z_])(?![0-9A-Za-z_])|(?<![0-9A-Za-z_])(?=[0-9A-Za-z_]))";
+fn ascii_pattern(p: &str) -> String {
+    let mut out = String::new();
+    let mut chars = p.chars();
+    let mut in_class = false;
+    while let Some(ch) = chars.next() {
+        match ch {
+            '\\' => match chars.next() {
+                Some('b') if !in_class => out.push_str(WB),
+                Some('B') if !in_class => { out.push_str("(?!"); out.push_str(WB); out.push(')'); }
+                Some('w') => out.push_str(if in_class { "0-9A-Za-z_" } else { "[0-9A-Za-z_]" }),
+                Some('d') => out.push_str(if in_class { "0-9" } else { "[0-9]" }),
+                Some('W') if !in_class => out.push_str("[^0-9A-Za-z_]"),
+                Some('D') if !in_class => out.push_str("[^0-9]"),
+                Some(next) => { out.push('\\'); out.push(next); }
+                None => out.push('\\'),
+            },
+            '[' => { in_class = true; out.push(ch); }
+            ']' => { in_class = false; out.push(ch); }
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+fn build_regex(p: &str) -> Result<Regex, fancy_regex::Error> {
+    RegexBuilder::new(&ascii_pattern(p)).backtrack_limit(100_000_000).build()
+}
+fn rx(p: &str) -> Regex { build_regex(p).unwrap_or_else(|e| panic!("pattern {p}: {e}")) }
 fn st(v: &Value) -> &str { v.as_str().expect("string rule field") }
 fn arr(v: &Value) -> &[Value] { v.as_array().expect("array rule field") }
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -124,11 +151,24 @@ mod tests {
     }
 
     #[test]
+    fn adjacent_non_ascii_e_numbers() {
+        for input in ["乳化剤E471、砂糖", "مستحلبE471، سكر"] {
+            assert_eq!(check(input, &[], &[], &[]).verdict, "doubtful", "{input}");
+        }
+    }
+
+    #[test]
+    fn long_ordinary_input() {
+        let input = "sugar, flour, water, salt, ".repeat(400);
+        assert_eq!(check(&input, &[], &[], &[]).verdict, "no_forbidden");
+    }
+
+    #[test]
     fn every_shared_pattern_compiles() {
         let mut errors = Vec::new();
         for section in ["rules", "exceptions", "rewrites", "flavourings"] {
             for (index, rule) in arr(&RULES[section]).iter().enumerate() {
-                if let Err(error) = Regex::new(st(&rule["pattern"])) {
+                if let Err(error) = build_regex(st(&rule["pattern"])) {
                     errors.push(format!("{section}[{index}] {}: {error}", rule["id"]));
                 }
             }
