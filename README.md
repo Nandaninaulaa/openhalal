@@ -39,7 +39,7 @@ OpenHalal is the opposite:
 | `unknown` | No ingredient list. |
 
 - **Multilingual.** English, French, German, Dutch, Turkish, Spanish, Italian, Arabic, Somali and Bengali. Wine vinegar, alcohol-free, sugar alcohols, cocoa butter, fish gelatin and porcini mushrooms are handled as the false alarms they are.
-- **Same answer everywhere.** Python and JavaScript read the same rules and pass the same [test cases](tests/cases.json).
+- **Same answer everywhere.** Python, JavaScript, [Dart](dart/README.md) and [Kotlin](kotlin/README.md) read the same rules and pass the same [test cases](tests/cases.json).
 
 ## Install
 
@@ -68,6 +68,75 @@ const { check } = require('openhalal');
 
 check('water, red wine vinegar, sugar').verdict;   // 'no_forbidden'
 check('chicken breast, salt', { labels: ['en:halal'] }).verdict;   // 'halal_certified'
+```
+
+**Dart / Flutter**
+
+```dart
+import 'package:openhalal/openhalal.dart';
+
+check('water, red wine vinegar, sugar').verdict;   // 'no_forbidden'
+check('chicken breast, salt', labels: ['en:halal']).verdict;   // 'halal_certified'
+```
+
+Flutter apps load the shared `rules.json` as an asset (`OpenHalal.useRulesJson(...)`) so the engine does not need `dart:io`. See [`dart/README.md`](dart/README.md).
+
+**Any other language, over HTTP**
+
+```bash
+docker build -f server/Dockerfile -t openhalal-server . && docker run --rm -p 127.0.0.1:8000:8000 openhalal-server
+curl -s localhost:8000/check -d '{"ingredients": "sugar, pork gelatin"}'   # {"verdict": "haram", ...}
+```
+
+No Docker? `python server/openhalal_server.py` does the same. See [`server/README.md`](server/README.md).
+
+**Check a real product by barcode**
+
+Fetch a product from Open Food Facts and print the verdict and the words found. Barcode `9006403011408` contains Marillenbrand (apricot brandy), so it is a good demo.
+
+Python (3.10+, standard library only):
+
+```python
+import json, urllib.request
+from openhalal import check
+
+url = ("https://world.openfoodfacts.org/api/v2/product/9006403011408.json"
+       "?fields=ingredients_text,labels_tags")
+req = urllib.request.Request(url, headers={
+    "User-Agent": "openhalal-readme-example/1.0 (https://github.com/sTUNTOW/openhalal)"})
+p = json.load(urllib.request.urlopen(req))["product"]
+
+r = check(p["ingredients_text"], labels=p.get("labels_tags", []))
+print(r.verdict)
+print([x.found for x in r.reasons])
+```
+
+```text
+haram
+['marillenbrand']
+```
+
+JavaScript (Node 18+):
+
+```js
+const { check } = require('openhalal');
+
+(async () => {
+  const url = 'https://world.openfoodfacts.org/api/v2/product/9006403011408.json' +
+    '?fields=ingredients_text,labels_tags';
+  const res = await fetch(url, { headers: {
+    'User-Agent': 'openhalal-readme-example/1.0 (https://github.com/sTUNTOW/openhalal)' } });
+  const p = (await res.json()).product;
+
+  const r = check(p.ingredients_text, { labels: p.labels_tags || [] });
+  console.log(r.verdict);
+  console.log(r.reasons.map(x => x.found));
+})();
+```
+
+```text
+haram
+[ 'marillenbrand' ]
 ```
 
 **With [Open Food Facts](https://world.openfoodfacts.org)** (3 million products, open data)
@@ -146,7 +215,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled **good firs
 [Dart / Flutter](https://github.com/sTUNTOW/openhalal/issues/7) ·
 [Go](https://github.com/sTUNTOW/openhalal/issues/32) ·
 [PHP / WooCommerce](https://github.com/sTUNTOW/openhalal/issues/33) ·
-[HTTP API + Docker](https://github.com/sTUNTOW/openhalal/issues/21) ·
 [Browser extension](https://github.com/sTUNTOW/openhalal/issues/20) ·
 [Telegram bot](https://github.com/sTUNTOW/openhalal/issues/34)
 
@@ -158,7 +226,7 @@ Thank you to everyone who improved OpenHalal:
 
 - [@trihatmojo](https://github.com/trihatmojo): halal certifier labels from the Open Food Facts taxonomy (#13)
 - [@bugs0000](https://github.com/bugs0000): JSON schema and validator for the rules file, run in CI (#12); rule performance audit in Python and JavaScript (#43)
-- [@flaviomartil](https://github.com/flaviomartil): Somali words, explanations and tests (#37); Japanese words (#38); Korean words (#39); Chinese words (#65); Pashto gelatin and explanations (#40)
+- [@flaviomartil](https://github.com/flaviomartil): Somali words, explanations and tests (#37); Japanese words (#38); Korean words (#39); Chinese words (#65); Pashto gelatin and explanations (#40); Amharic pork, alcohol and gelatin words (#146)
 - [@Aziz0346](https://github.com/Aziz0346): Pashto pork terms and "contains no pork" exceptions, checked against [PushtoDictionary.com](https://pushtodictionary.com) (#41); Pashto alcohol terms (#42)
 - [@allbelab](https://github.com/allbelab): root beer, birch beer and ginger beer (#62); German compound words and kein negation (#63)
 - [@Furox-Art](https://github.com/Furox-Art): microbial and plant rennet exception (#59)
@@ -178,6 +246,20 @@ Thank you to everyone who improved OpenHalal:
 - [@assemsabry](https://github.com/assemsabry): Arabic negation لا يوجد and stricter يحتوي … على (#108)
 - [@saptarsijana8](https://github.com/saptarsijana8): Bengali pork, gelatin and alcohol words (#124)
 - [@CoderSoham345](https://github.com/CoderSoham345): Spanish *ginebra*, *Oporto* and *grenetina* (#123)
+- [@AdityaxDeore](https://github.com/AdityaxDeore): Hindi (Devanagari) rules for pork, gelatin, alcohol and fat (#133)
+- [@garima72](https://github.com/garima72): German fruit brandies such as *Marillenbrand* (#134)
+- [@suprio-dev](https://github.com/suprio-dev): Python and JavaScript Open Food Facts barcode examples in the README (#139)
+- [@Harini-S-19](https://github.com/Harini-S-19): German *ganzen* (whole) is not Dutch geese (#141)
+- [@agrheanna-cmd](https://github.com/agrheanna-cmd): Malayalam: pork, alcohol and gelatin (#140)
+- [@Ashwandhika-R](https://github.com/Ashwandhika-R): collagen of unstated origin is doubtful, fish collagen stays clean (#143)
+- [@Anushri488](https://github.com/Anushri488): Hindi: more pork and alcohol words, and *free of* negations (#145, #150)
+- [@AnandPandey](https://github.com/AnandPandey): the HTTP API and Docker image, and E1517 is doubtful like E1518 (#151, #159)
+- [@hemant2186](https://github.com/hemant2186): shareable links and one-click test cases in the web demo (#149)
+- [@Susheyyy](https://github.com/Susheyyy): independent findings are no longer merged (#152)
+- [@mdabydeen](https://github.com/mdabydeen): Czech *sóju* and *kvas* false alarms, and the names of E1518 (#153, #156)
+- [@nikithabharath11-collab](https://github.com/nikithabharath11-collab): the Kotlin / Java and Dart / Flutter ports (#154, #155)
+- [@cxi09l](https://github.com/cxi09l): the web demo in French and Arabic (#157)
+- [@SharanyaVermaRaj](https://github.com/SharanyaVermaRaj): microbial rennet in Czech, Polish and German (#158)
 
 Your name goes here with your first merged pull request.
 

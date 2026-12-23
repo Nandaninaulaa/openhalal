@@ -2,11 +2,32 @@
 
 ## Unreleased
 
+- Hindi: meat, blood, rennet and carmine are found; microbial or plant rennet and health phrases such as *blood pressure* (रक्तचाप) stay clean (issue #138), thanks to @Anushri488 (#160).
+- Vietnamese: pork cuts, skin, bones, blood and *lạp xưởng*, ham (*giăm bông*), dark and draught beer, *cồn* (alcohol) and meat are found; brewer's yeast (*men bia*), the cake *bánh da lợn*, vegetarian versions and wine vinegar stay clean (issue #72), thanks to @samrudhichattar-blip (#162).
+- HTTP API and Docker image in `server/` (issue #21): `POST /check`, `GET /check/{barcode}` and `GET /health`, standard library only, with the shared `tests/cases.json` run through the API in CI, thanks to @AnandPandey (#159).
+- Amharic: pork, alcoholic drinks (wine, beer, *tej*, *areke*), alcohol and gelatin are found; the colour purple (ወይን ጠጅ ቀለም), *alcohol-free* and lemongrass (ጠጅ ሳር) stay clean (issue #71), thanks to @flaviomartil (#146).
+- Kotlin / Java port in `kotlin/` for JVM and Android apps, thanks to @nikithabharath11-collab (#154). Same verdicts and findings as the JavaScript engine on 4,766 extra probes.
+- The web demo is available in French and Arabic (right to left), thanks to @cxi09l (#157).
+- Czech *obsahuje sóju* and *mléko a sóju* (soy) are not Korean soju, and *žitný kvas* (sourdough) is not kvass; *in a soju glaze* stays haram (issue #81), thanks to @mdabydeen (#153).
+- Czech *mikrobiální syřidlo*, Polish *podpuszczka mikrobiologiczna* and German *mikrobielles/mikrobiellem Lab* are microbial rennet and stay clean, but not when an animal rennet is named next to them (issue #83), thanks to @SharanyaVermaRaj (#158).
+- Czech, Croatian and Bosnian *želatina* (gelatin) and German *Naturlab* (animal rennet) are found and doubtful.
+- *Triacetin*, *diacetin*, *monoacetin* and *glyceryl triacetate* are doubtful like the code E1518 (issue #147), thanks to @mdabydeen (#156).
+- Dart / Flutter package in `dart/`: the same `rules.json` pipeline as the JavaScript engine, with `tests/cases.json` run by `dart test`. Flutter apps can load the rules from a JSON string or map, without `dart:io`.
+
+## 0.4.3
+
+- The README shows how to check a product by its Open Food Facts barcode in Python and JavaScript, thanks to @suprio-dev (#139).
+- German *ganzen* (whole: *aus dem ganzen Korn*, *ganzen Mandeln*, *im Ganzen*, *beim Ganzen*) is no longer read as Dutch *ganzen* (geese); Dutch geese stay meat (doubtful), thanks to @Harini-S-19 (#141).
+- More German and Austrian fruit spirits are alcoholic drinks: fruit brandies and *Geist* (*Zwetschkenbrand*, *Birnbrand*, *Vogelbeerbrand*, *Edelbrand*, *Marillen-Brand*, *Williams-Christ-Brand*, *Marillenbrandfüllung*, *Aprikosengeist*, *Sanddorngeist*), *Spirituose*, *Inländerrum*, fruit *Wasser* (*Mirabellenwasser*, *Chriesiwasser*) and *Sliwowitz*; *Marillenbrandaroma* and *Kirschbrandaromen* are alcohol flavourings (doubtful). *Brandteig*, *Branntweinessig*, *Mineralwasser* and *begeistert* stay clean (follow-up to #134).
 - German fruit brandies and grain spirits (*Marillenbrand*, *Pflaumenbrand*, *Kornbrand*, *Weizenfeindestillat*, *Getreidedestillat*, *Doppelkorn*…) are alcoholic drinks; *Brandteig*, *Branntweinessig* and aromatic distillates stay clean, and *aus dem vollen Weizenkorn* (whole wheat grain) is not read as a spirit (issue #80), thanks to @garima72 (#134).
-- Dutch wine compounds (*wijnextract*, *wijnpoeder*, *wijnreductie*, *wijnmarinade*, *wijnalcohol*) are found as wine; *wijnazijn*, *wijnsteenzuur*, vine leaves, grapes and other wine look-alikes stay clean (issue #79).
+- Dutch wine compounds (*wijnextract*, *wijnpoeder*, *wijnreductie*, *wijnmarinade*, *wijnalcohol*) are found as wine; *wijnazijn*, *wijnsteenzuur*, vine leaves, grapes and other wine look-alikes stay clean (issue #79), thanks to @lakshyajain-dev (#132).
 - Spanish *ginebra* (gin) and *Oporto* (port wine) are alcoholic drinks and Mexican *grenetina* is gelatin; *fabricado en Oporto* or *en Ginebra* (place of manufacture) stays clean (issue #84), thanks to @CoderSoham345 (#123).
 - French biscuits *fourrés à la crème de cacao* have a cocoa cream filling, not the liqueur; *crème de cacao* alone and biscuits soaked or flavoured with it (*imbibés*, *arrosés*, *parfumés*) stay haram (issue #91), thanks to @lakshyajain-dev (#121).
 - Bengali: pork, pork gelatin, alcoholic drinks and alcohol are found, thanks to @saptarsijana8 (#124).
+- Hindi (Devanagari): pork, pork gelatin, alcoholic drinks, alcohol and animal fat are found (issue #44), thanks to @AdityaxDeore (#133).
+- French *alcool viticole* and *alcool vinique* (wine alcohol) are haram, thanks to @sakcham-goyal (#131).
+- Spanish, Portuguese and Italian ham and bacon flavourings (*aroma de jamón*, *aroma de presunto*, *aroma di prosciutto*…) are pork flavourings (doubtful), thanks to @lakshyajain-dev (#125).
+- Dutch *runderspek* and *lamsspek* (beef and lamb bacon) are meat, not pork (issue #101), thanks to @mahammedyusuf-ai (#109).
 - Arabic: لا يوجد (there is no) is a negation, and only a subject or an unconditional adverb may stand between يحتوي and على, so إلا، سوى (only, except) keep the item (issue #89), thanks to @assemsabry (#108).
 - E471/E472 labelled as palm, sunflower, soy, rapeseed or vegetable-oil origin is recognised as plant origin (also in Arabic, من أصل نباتي); a mixed or animal origin stays doubtful, thanks to @sakcham-goyal (#118).
 - Turkish pork and alcohol disclaimers (Alkol, domuz yağı ve türevleri katılmamıştır; hiçbir domuz ürünü içermez) are read as negations, while pork listed before an alcohol disclaimer stays haram, thanks to @hunkyukang (#119).

@@ -1,5 +1,26 @@
 [
  {
+  "name": "Independent ham is not part of champagne",
+  "ingredients": "ham, champagne",
+  "expect": "haram",
+  "found": ["ham", "champagne"],
+  "rules": ["pork", "alcoholic-drink"]
+ },
+ {
+  "name": "Pork inside pork gelatin is covered by the longer match",
+  "ingredients": "pork gelatin",
+  "expect": "haram",
+  "found": ["pork gelatin"],
+  "rules": ["pork-gelatin"]
+ },
+ {
+  "name": "Pork listed separately after pork gelatin remains visible",
+  "ingredients": "pork gelatin, pork",
+  "expect": "haram",
+  "found": ["pork gelatin", "pork"],
+  "rules": ["pork-gelatin", "pork"]
+ },
+ {
   "name": "FR real product: gummy sweets with gelatin",
   "ingredients": "Sucre, sirop de glucose, gélatine, acidifiant : acide citrique, arôme, concentrés de fruits et de plantes : citron, carthame, sirop de sucre inverti.",
   "additives": [
@@ -1115,6 +1136,96 @@
   "expect": "doubtful"
  },
  {
+  "name": "DE microbial rennet (dative)",
+  "ingredients": "hergestellt mit mikrobiellem Lab",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE microbial rennet (mikrobiellen Lab, seen on real labels)",
+  "ingredients": "mikrobiellen Lab",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE microbial rennet (mikrobieller Lab, seen on real labels)",
+  "ingredients": "mikrobieller Lab",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE microbial rennet (parenthetical)",
+  "ingredients": "Lab (mikrobiell)",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "CS microbial rennet",
+  "ingredients": "mikrobiální syřidlo",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "PL microbial rennet",
+  "ingredients": "podpuszczka mikrobiologiczna",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE plain Lab remains doubtful",
+  "ingredients": "Lab",
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE animal rennet remains doubtful",
+  "ingredients": "tierisches Lab",
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE real product 4016993012698: mit mikrobiellem Lab",
+  "ingredients": "Milch, Salz, hergestellt mit mikrobiellem Lab",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "CS real product 20108281: mikrobiální syřidlo",
+  "ingredients": "Mléko, jedlá sůl, mlékařské kultury, mikrobiální syřidlo. Skladujte při teplotě od +2°C do +8°C.",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "PL real product 4056489715276: podpuszczka mikrobiologiczna",
+  "ingredients": "mleko pasteryzowane, sól, bakterie fermentacji kwasu mlekowego (zawierają mleko), podpuszczka mikrobiologiczna.",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE real product 21336393: tierischem und mikrobiellem Lab stays doubtful",
+  "ingredients": "Wasser, Gouda 24%, Speisesalz. Hergestellt mit tierischem und mikrobiellem Lab.",
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE tierischem, pflanzlichem oder mikrobiellem Lab stays doubtful",
+  "ingredients": "Käse (Milch, Salz, hergestellt mit tierischem, pflanzlichem oder mikrobiellem Lab)",
+  "expect": "doubtful"
+ },
+ {
+  "name": "CS telecí a mikrobiální syřidlo stays doubtful",
+  "ingredients": "mléko, sůl, telecí a mikrobiální syřidlo",
+  "expect": "doubtful"
+ },
+ {
+  "name": "CS mikrobiální syřidlo, telecí stays doubtful",
+  "ingredients": "mléko, sůl, mikrobiální syřidlo, telecí",
+  "expect": "doubtful"
+ },
+ {
+  "name": "CS není mikrobiální syřidlo stays doubtful",
+  "ingredients": "mléko, sůl, není mikrobiální syřidlo",
+  "expect": "doubtful"
+ },
+ {
+  "name": "PL podpuszczka mikrobiologiczna i zwierzęca stays doubtful",
+  "ingredients": "mleko, sól, podpuszczka mikrobiologiczna i zwierzęca",
+  "expect": "doubtful"
+ },
+ {
+  "name": "PL podpuszczka mikrobiologiczna, zwierzęca stays doubtful",
+  "ingredients": "ser (mleko, sól, podpuszczka mikrobiologiczna, zwierzęca)",
+  "expect": "doubtful"
+ },
+ {
   "name": "EN rennet over a line break",
   "ingredients": "Cheese (milk, salt, animal and\nmicrobial rennet)",
   "expect": "doubtful"
@@ -1409,6 +1520,116 @@
   "name": "PS contains no alcohol",
   "ingredients": "په دې محصول کې الکول نشته",
   "expect": "no_forbidden"
+ },
+ {
+  "name": "AM pork",
+  "ingredients": "ግብዓቶች፡ ዱቄት፣ የአሳማ ሥጋ፣ ጨው",
+  "expect": "haram"
+ },
+ {
+  "name": "AM lard",
+  "ingredients": "የአሳማ ስብ",
+  "expect": "haram"
+ },
+ {
+  "name": "AM gelatin",
+  "ingredients": "ስኳር፣ ጄላቲን፣ ውሃ",
+  "expect": "doubtful"
+ },
+ {
+  "name": "AM gelatin spelled with ጀ",
+  "ingredients": "ጀላቲን",
+  "expect": "doubtful"
+ },
+ {
+  "name": "AM gelatin spelled with ል",
+  "ingredients": "ጄልቲን",
+  "expect": "doubtful"
+ },
+ {
+  "name": "AM beer",
+  "ingredients": "ቢራ",
+  "expect": "haram"
+ },
+ {
+  "name": "AM butterfly is not beer",
+  "ingredients": "ቢራቢሮ",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "AM wine",
+  "ingredients": "ወይን ጠጅ",
+  "expect": "haram"
+ },
+ {
+  "name": "AM red wine",
+  "ingredients": "ቀይ ወይን",
+  "expect": "haram"
+ },
+ {
+  "name": "AM white wine",
+  "ingredients": "ነጭ ወይን",
+  "expect": "haram"
+ },
+ {
+  "name": "AM tej",
+  "ingredients": "ጠጅ",
+  "expect": "haram"
+ },
+ {
+  "name": "AM areqe",
+  "ingredients": "አረቄ",
+  "expect": "haram"
+ },
+ {
+  "name": "AM ethanol",
+  "ingredients": "አልኮል",
+  "expect": "doubtful"
+ },
+ {
+  "name": "AM ethanol spelled with ሆ",
+  "ingredients": "አልኮሆል",
+  "expect": "doubtful"
+ },
+ {
+  "name": "AM grape juice is not wine",
+  "ingredients": "ውሃ፣ ስኳር፣ የወይን ጭማቂ",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "AM grape is not wine",
+  "ingredients": "ወይን",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "AM purple colour is not wine",
+  "ingredients": "ወይን ጠጅ ቀለም",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "AM alcohol-free",
+  "ingredients": "ከአልኮል ነፃ መጠጥ",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "AM alcohol-free stops at the Ethiopic comma",
+  "ingredients": "ከአልኮል ነፃ፣ የአሳማ ሥጋ",
+  "expect": "haram"
+ },
+ {
+  "name": "AM alcohol-free stops at the Ethiopic full stop",
+  "ingredients": "ከአልኮል ነፃ። የአሳማ ሥጋ",
+  "expect": "haram"
+ },
+ {
+  "name": "AM lemongrass is not tej",
+  "ingredients": "ውሃ፣ ጠጅ ሳር፣ ዝንጅብል",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "AM lemongrass does not hide tej",
+  "ingredients": "ጠጅ ሳር፣ ጠጅ",
+  "expect": "haram"
  },
  {
   "name": "AR glucose syrup is not wine",
@@ -7199,6 +7420,162 @@
  "expect": "haram"
 },
 {
+ "name": "HI bacon",
+ "ingredients": "आटा, बेकन, नमक",
+ "found": [
+  "बेकन"
+ ],
+ "rules": [
+  "pork-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI lard",
+ "ingredients": "मैदा, लार्ड, नमक",
+ "found": [
+  "लार्ड"
+ ],
+ "rules": [
+  "pork-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI ham",
+ "ingredients": "हैम, ब्रेड",
+ "found": [
+  "हैम"
+ ],
+ "rules": [
+  "pork-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI ham does not fire inside hamburger",
+ "ingredients": "हैमबर्गर, नमक",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI wine",
+ "ingredients": "अंगूर, वाइन, चीनी",
+ "found": [
+  "वाइन"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI rum",
+ "ingredients": "चीनी, रम, किशमिश",
+ "found": [
+  "रम"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI beer",
+ "ingredients": "बीयर, नमक",
+ "found": [
+  "बीयर"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI beer (biyar spelling)",
+ "ingredients": "बियर, नमक",
+ "found": [
+  "बियर"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI garam masala is not rum",
+ "ingredients": "गरम मसाला, नमक",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI naram is not rum",
+ "ingredients": "नरम आटा, चीनी",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI ramzan is not rum",
+ "ingredients": "रमज़ान खजूर",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI wine vinegar is vinegar",
+ "ingredients": "वाइन सिरका, पानी",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI wine and vinegar listed separately",
+ "ingredients": "वाइन, सिरका",
+ "found": [
+  "वाइन"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI rum before a danda",
+ "ingredients": "चीनी, रम।",
+ "found": [
+  "रम"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI wine before a danda",
+ "ingredients": "चीनी, वाइन।",
+ "found": [
+  "वाइन"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI bacon before a danda",
+ "ingredients": "नमक, बेकन।",
+ "found": [
+  "बेकन"
+ ],
+ "rules": [
+  "pork-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI garam masala before a danda is not rum",
+ "ingredients": "नमक, गरम मसाला।",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI wine vinegar before a danda is vinegar",
+ "ingredients": "पानी, वाइन सिरका।",
+ "expect": "no_forbidden"
+},
+{
  "name": "HI ethanol of unstated origin",
  "ingredients": "पानी, अल्कोहल, स्वाद",
  "found": [
@@ -7219,6 +7596,348 @@
   "animal-fat-hi"
  ],
  "expect": "doubtful"
+},
+{
+ "name": "HI negation: alcohol-free flavouring (रहित)",
+ "ingredients": "चीनी, पानी, अल्कोहल रहित फ्लेवर",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation: alcohol-free drink (मुक्त)",
+ "ingredients": "शराब मुक्त पेय",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation: hyphenated शराब-मुक्त",
+ "ingredients": "शराब-मुक्त पेय",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation: free of alcohol (से मुक्त)",
+ "ingredients": "चीनी, अल्कोहल से मुक्त",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation: alcohol and pork free (और)",
+ "ingredients": "शराब और सूअर रहित",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation: free of pork meat (से मुक्त)",
+ "ingredients": "सूअर के मांस से मुक्त",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation: gelatin-free",
+ "ingredients": "जिलेटिन रहित कैंडी",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation before a danda",
+ "ingredients": "चीनी, शराब मुक्त।",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI negation of another item keeps the alcohol",
+ "ingredients": "शराब, रंग रहित",
+ "found": [
+  "शराब"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI alcohol-free flavouring then rum keeps the rum",
+ "ingredients": "अल्कोहल रहित फ्लेवर, रम",
+ "found": [
+  "रम"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI रहित नहीं (not free of) is not a negation",
+ "ingredients": "शराब रहित नहीं",
+ "found": [
+  "शराब"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI sugar-free wine is still wine",
+ "ingredients": "चीनी मुक्त शराब",
+ "found": [
+  "शराब"
+ ],
+ "rules": [
+  "alcoholic-drink-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI colour-free then pork keeps the pork",
+ "ingredients": "रंग रहित, सूअर का मांस",
+ "found": [
+  "सूअर का मांस"
+ ],
+ "rules": [
+  "pork-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI meat (मांस)",
+ "ingredients": "मैदा, मांस, नमक",
+ "found": [
+  "मांस"
+ ],
+ "rules": [
+  "meat-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI meat (गोश्त)",
+ "ingredients": "गोश्त, प्याज़, नमक",
+ "found": [
+  "गोश्त"
+ ],
+ "rules": [
+  "meat-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI beef (गोमांस)",
+ "ingredients": "गोमांस, नमक",
+ "found": [
+  "गोमांस"
+ ],
+ "rules": [
+  "meat-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI pork meat is pork, not also meat",
+ "ingredients": "चीनी, सूअर का मांस, नमक",
+ "found": [
+  "सूअर का मांस"
+ ],
+ "rules": [
+  "pork-hi"
+ ],
+ "expect": "haram",
+ "reasons": 1
+},
+{
+ "name": "HI fish meat is not doubtful meat",
+ "ingredients": "मछली का मांस, नमक",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI chicken ham is meat, not pork",
+ "ingredients": "चिकन हैम, ब्रेड",
+ "found": [
+  "चिकन हैम"
+ ],
+ "rules": [
+  "meat-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI turkey ham is meat, not pork",
+ "ingredients": "टर्की हैम, ब्रेड",
+ "found": [
+  "टर्की हैम"
+ ],
+ "rules": [
+  "meat-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI plain ham stays pork",
+ "ingredients": "हैम, ब्रेड",
+ "found": [
+  "हैम"
+ ],
+ "rules": [
+  "pork-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI chicken masala (a spice mix) is not meat",
+ "ingredients": "चिकन मसाला, नमक",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI blood (खून)",
+ "ingredients": "खून, नमक",
+ "found": [
+  "खून"
+ ],
+ "rules": [
+  "blood-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI blood (रक्त)",
+ "ingredients": "रक्त, नमक",
+ "found": [
+  "रक्त"
+ ],
+ "rules": [
+  "blood-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI blood pressure claim is not blood",
+ "ingredients": "रक्तचाप के लिए अच्छा",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI blood sugar claim is not blood",
+ "ingredients": "रक्त शर्करा के लिए",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI red sandalwood is not blood",
+ "ingredients": "रक्तचंदन पाउडर",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI blood before a danda",
+ "ingredients": "चावल, खून।",
+ "found": [
+  "खून"
+ ],
+ "rules": [
+  "blood-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI rennet",
+ "ingredients": "दूध, नमक, रेनेट",
+ "found": [
+  "रेनेट"
+ ],
+ "rules": [
+  "rennet-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI microbial rennet",
+ "ingredients": "दूध, नमक, माइक्रोबियल रेनेट",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI plant rennet",
+ "ingredients": "दूध, वनस्पति रेनेट",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI rennet (microbial) in brackets",
+ "ingredients": "दूध, रेनेट (माइक्रोबियल)",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI microbial or animal rennet stays doubtful",
+ "ingredients": "दूध, माइक्रोबियल या पशु रेनेट",
+ "found": [
+  "रेनेट"
+ ],
+ "rules": [
+  "rennet-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI microbial rennet or animal rennet stays doubtful",
+ "ingredients": "दूध, माइक्रोबियल रेनेट या पशु रेनेट",
+ "expect": "doubtful"
+},
+{
+ "name": "HI carmine",
+ "ingredients": "चीनी, कारमाइन, पानी",
+ "found": [
+  "कारमाइन"
+ ],
+ "rules": [
+  "carmine-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI cochineal",
+ "ingredients": "चीनी, कोचिनियल रंग",
+ "found": [
+  "कोचिनियल"
+ ],
+ "rules": [
+  "carmine-hi"
+ ],
+ "expect": "doubtful"
+},
+{
+ "name": "HI red sandalwood written as two words is not blood",
+ "ingredients": "रक्त चंदन",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI blood sugar level claim is not blood",
+ "ingredients": "रक्त में शर्करा का स्तर",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI blood flow claim is not blood",
+ "ingredients": "रक्त के प्रवाह के लिए",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI hyphenated blood sugar claim is not blood",
+ "ingredients": "रक्त-शर्करा",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI anaemia claim is not blood",
+ "ingredients": "रक्त अल्पता",
+ "expect": "no_forbidden"
+},
+{
+ "name": "HI blood plasma stays haram",
+ "ingredients": "रक्त प्लाज्मा",
+ "found": [
+  "रक्त"
+ ],
+ "rules": [
+  "blood-hi"
+ ],
+ "expect": "haram"
+},
+{
+ "name": "HI blood and sugar as two items stays haram",
+ "ingredients": "रक्त, शर्करा",
+ "found": [
+  "रक्त"
+ ],
+ "rules": [
+  "blood-hi"
+ ],
+ "expect": "haram"
 }
  ,
  {
@@ -7334,6 +8053,774 @@
  {
   "name": "DE vom vollen Weizenkorn stays clean",
   "ingredients": "Weizenmehl vom vollen Weizenkorn, Roggenschrot",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE aus dem ganzen Korn stays clean",
+  "ingredients": "Haferflocken aus dem ganzen Korn",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE ganzen Mandeln stays clean",
+  "ingredients": "Zucker, ganzen Mandeln (20 %)",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE vom ganzen Weizenkorn stays clean",
+  "ingredients": "Weizenmehl vom ganzen Weizenkorn, Roggenschrot",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "NL ganzen (geese) is meat",
+  "ingredients": "gebraden ganzen, zout",
+  "expect": "doubtful"
+ },
+ {
+  "name": "NL ganzenvet is fat",
+  "ingredients": "ganzenvet, zout",
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE Gänseschmalz",
+  "ingredients": "Gänseschmalz, Zwiebeln",
+  "expect": "doubtful"
+ },
+ {
+  "name": "NL schuim ganzen is still geese (the dem/vom/im/zum guard needs a whole word)",
+  "ingredients": "suiker, schuim ganzen, zout",
+  "found": [
+   "ganzen"
+  ],
+  "rules": [
+   "meat"
+  ],
+  "expect": "doubtful"
+ },
+ {
+  "name": "NL bodem ganzen is still geese",
+  "ingredients": "deeg, bodem ganzen, zout",
+  "found": [
+   "ganzen"
+  ],
+  "rules": [
+   "meat"
+  ],
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE Pfirsiche im Ganzen stays clean",
+  "ingredients": "Pfirsiche im Ganzen, Wasser, Zucker",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE real product 9006403018001: Zwetschkenbrand",
+  "ingredients": "Rohrohrzucker, Kakaobutter, Vollmilch, Reissirup, Zwetschkenbrand, Vollmilchpulver, Magermilchpulver",
+  "found": [
+   "zwetschkenbrand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE real product 4000956133063: Williams-Birnen-Brand",
+  "ingredients": "Zucker, Kakaomasse, Williams-Birnen-Brand (18,5% in der Füllung), Kakaobutter, Emulgator: Lecithine",
+  "expect": "haram"
+ },
+ {
+  "name": "DE real product 4059239360139: Aprikosengeist",
+  "ingredients": "Weizenmehl, Aprikosen (12%), Wasser, Ei, Butter, Zucker, Mandeln, Aprikosengeist, Hefe, Vollmilch",
+  "found": [
+   "aprikosengeist"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE real product 4012371689506: Wacholdergeist",
+  "ingredients": "Salz, Glukosesirup, Zucker, Pfeffer, Wacholderbeeren (0,2%), Wacholdergeist (0,1%), Knoblauch",
+  "found": [
+   "wacholdergeist"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Vogelbeerbrand",
+  "ingredients": "Zucker, Kakaobutter, Vogelbeerbrand (4 %), Vollmilchpulver",
+  "found": [
+   "vogelbeerbrand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE Schlehenbrand",
+  "ingredients": "Zucker, Schlehen, Schlehenbrand (2 %), Geliermittel: Pektine",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Enzianbrand",
+  "ingredients": "Zucker, Kakaomasse, Enzianbrand (3 %), Kakaobutter",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Holunderbrand",
+  "ingredients": "Holunderbeeren, Zucker, Holunderbrand (5 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Weichselbrand",
+  "ingredients": "Weichseln (60 %), Zucker, Weichselbrand (4 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Kriecherlbrand",
+  "ingredients": "Zucker, Kakaobutter, Kriecherlbrand (3 %), Vollmilchpulver",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Johannisbeerbrand",
+  "ingredients": "Schwarze Johannisbeeren, Zucker, Johannisbeerbrand (3 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Hagebuttenbrand",
+  "ingredients": "Hagebuttenmark, Zucker, Hagebuttenbrand (2 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Haselnussbrand",
+  "ingredients": "Zucker, Haselnüsse, Kakaobutter, Haselnussbrand (2 %)",
+  "found": [
+   "haselnussbrand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Edelbrand",
+  "ingredients": "Zucker, Kakaomasse, Edelbrand (2 %), Kakaobutter",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Edelbrand aus Marillen",
+  "ingredients": "Marillen, Zucker, Edelbrand aus Marillen (3 %)",
+  "found": [
+   "edelbrand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Marillenedelbrand",
+  "ingredients": "Zucker, Kakaobutter, Marillenedelbrand (5 %), Vollmilchpulver",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Marillen-Edelbrand",
+  "ingredients": "Zucker, Kakaobutter, Marillen-Edelbrand (5 %), Vollmilchpulver",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Marillen-Brand",
+  "ingredients": "Zucker, Kakaobutter, Marillen-Brand (5 %), Vollmilchpulver",
+  "found": [
+   "marillen-brand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Marillen Brand with a space",
+  "ingredients": "Zucker, Kakaobutter, Marillen Brand (5 %), Vollmilchpulver",
+  "expect": "haram"
+ },
+ {
+  "name": "DE plural Obstbrände",
+  "ingredients": "Zucker, Kakaomasse, Obstbrände (5 %), Kakaobutter",
+  "found": [
+   "obstbrande"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE plural Marillenbrände",
+  "ingredients": "Zucker, Marillenbrände (4 %), Kakaobutter",
+  "expect": "haram"
+ },
+ {
+  "name": "DE plural Kirschbraende (ae spelling)",
+  "ingredients": "Zucker, Kirschbraende 3%, Kakaomasse",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Marillengeist",
+  "ingredients": "Zucker, Kakaobutter, Marillengeist (3 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Pflaumengeist",
+  "ingredients": "Pflaumen, Zucker, Pflaumengeist (2 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Marillenbrandaroma is an alcohol flavouring",
+  "ingredients": "Zucker, Glukosesirup, Marillenbrandaroma, Säuerungsmittel: Citronensäure",
+  "found": [
+   "marillenbrand flavouring"
+  ],
+  "rules": [
+   "alcohol-flavouring"
+  ],
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE Himbeergeistaroma is an alcohol flavouring",
+  "ingredients": "Zucker, Himbeeren, Himbeergeistaroma",
+  "found": [
+   "himbeergeist flavouring"
+  ],
+  "rules": [
+   "alcohol-flavouring"
+  ],
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE Brandteig (choux pastry) stays clean",
+  "ingredients": "Windbeutel aus Brandteig (Weizenmehl, Eier, Butter, Wasser), Sahne, Zucker",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE Brandenburger stays clean",
+  "ingredients": "Brandenburger Kartoffeln (85 %), Zwiebeln, Salz",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE begeistert stays clean",
+  "ingredients": "Weizenmehl, Zucker, Salz. Unsere Kunden sind begeistert!",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE Hildebrand (a name) stays clean",
+  "ingredients": "Zucker, Salz. Hildebrand GmbH, Berlin",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "NL lichtgebrande koffie stays clean",
+  "ingredients": "lichtgebrande koffiebonen (100 %)",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "EN store brand names stay clean",
+  "ingredients": "corn, salt. Distributed by Snackbrands, www.homebrand.com",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE Weingeist stays an alcohol doubt, not a fruit spirit",
+  "ingredients": "Wasser, Weingeist, Zucker",
+  "found": [
+   "weingeist"
+  ],
+  "rules": [
+   "alcohol"
+  ],
+  "expect": "doubtful"
+ },
+ {
+  "name": "AT Zwetschenbrand (spelled without g or k)",
+  "ingredients": "Zucker, Kakaobutter, Zwetschenbrand (4 %), Vollmilchpulver",
+  "found": [
+   "zwetschenbrand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE Birnbrand (birn without -en)",
+  "ingredients": "Zucker, Birnen (40 %), Birnbrand (3 %), Geliermittel: Pektine",
+  "found": [
+   "birnbrand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE Sanddorngeist",
+  "ingredients": "Zucker, Sanddornmark, Sanddorngeist (2 %)",
+  "found": [
+   "sanddorngeist"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Ringlottenbrand",
+  "ingredients": "Ringlotten, Zucker, Ringlottenbrand (3 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Dirndlbrand",
+  "ingredients": "Zucker, Kakaobutter, Dirndlbrand (2 %), Vollmilchpulver",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Treberbrand",
+  "ingredients": "Zucker, Kakaomasse, Treberbrand (3 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "AT Marillen – Brand (spaced dash)",
+  "ingredients": "Zucker, Kakaobutter, Marillen – Brand (5 %), Vollmilchpulver",
+  "found": [
+   "marillen – brand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Marillen  Brand (double space)",
+  "ingredients": "Zucker, Kakaobutter, Marillen  Brand (5 %), Vollmilchpulver",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Wein - Brand (spaced hyphen, real label style)",
+  "ingredients": "Zucker, Kakaobutter, Wein - Brand (8%), Maltodextrin",
+  "found": [
+   "wein - brand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Edel-Brand",
+  "ingredients": "Zucker, Kakaomasse, Edel-Brand (2 %), Kakaobutter",
+  "found": [
+   "edel-brand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Obst-Edel-Brand",
+  "ingredients": "Zucker, Kakaomasse, Obst-Edel-Brand (2 %), Kakaobutter",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Williams-Christ-Brand",
+  "ingredients": "Zucker, Kakaobutter, Williams-Christ-Brand (5 %), Vollmilchpulver",
+  "found": [
+   "williams-christ-brand"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE Marillenbrandfüllung",
+  "ingredients": "Zucker, Kakaomasse, Marillenbrandfüllung (40 %), Kakaobutter",
+  "found": [
+   "marillenbrandfullung"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE Kirschbrandpralinen",
+  "ingredients": "Kirschbrandpralinen (Zucker, Kakaomasse, Kirschen), Kakaobutter",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Obstbranntwein",
+  "ingredients": "Zucker, Obstbranntwein (3 %), Kakaobutter",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Spirituose",
+  "ingredients": "Zucker, Kakaobutter, Spirituose (4 %), Vollmilchpulver",
+  "found": [
+   "spirituose"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "AT Inländerrum",
+  "ingredients": "Zucker, Rosinen, Inländerrum (3 %), Kakaobutter",
+  "found": [
+   "inlanderrum"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE Kirschwasser",
+  "ingredients": "Sahne, Zucker, Kirschen, Kirschwasser (2 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Mirabellenwasser (fruit spirit, not water)",
+  "ingredients": "Zucker, Mirabellen, Mirabellenwasser (2 %)",
+  "found": [
+   "mirabellenwasser"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "CH Chriesiwasser",
+  "ingredients": "Zucker, Kakaobutter, Chriesiwasser (3 %)",
+  "expect": "haram"
+ },
+ {
+  "name": "DE Sliwowitz",
+  "ingredients": "Pflaumen, Zucker, Sliwowitz (3 %)",
+  "found": [
+   "sliwowitz"
+  ],
+  "rules": [
+   "alcoholic-drink-de"
+  ],
+  "expect": "haram"
+ },
+ {
+  "name": "DE Kirschbrandaromen (plural flavouring)",
+  "ingredients": "Zucker, Glukosesirup, Kirschbrandaromen, Säuerungsmittel: Citronensäure",
+  "found": [
+   "kirschbrand flavouring"
+  ],
+  "rules": [
+   "alcohol-flavouring"
+  ],
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE Pfirsiche beim Ganzen stays clean",
+  "ingredients": "Pfirsiche beim Ganzen, Wasser, Zucker",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE in jedem ganzen Stück stays clean",
+  "ingredients": "Haselnüsse in jedem ganzen Stück, Zucker",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE Branntweinessig in a list stays clean",
+  "ingredients": "Wasser, Branntweinessig, Zucker, Salz",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE OCR Branntweines sig (vinegar) stays clean",
+  "ingredients": "Wasser, Branntweines sig, Zucker, Salz",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE Brandteig with its own ingredient list stays clean",
+  "ingredients": "Brandteig (Weizenmehl, Eier, Butter), Sahne, Zucker",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE Mineralwasser stays clean",
+  "ingredients": "Mineralwasser, Zucker, Zitronensaft",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "DE Bananenchips stay clean",
+  "ingredients": "Bananenchips, Datteln, Zucker",
+  "expect": "no_forbidden"
+ }
+,
+ {
+  "name": "EN collagen casing of unstated origin",
+  "ingredients": "Chicken sausage, collagen casing",
+  "expect": "doubtful"
+ },
+ {
+  "name": "FR bovine collagen of unstated halal status",
+  "ingredients": "Collag\u00e8ne bovin",
+  "expect": "doubtful"
+ },
+ {
+  "name": "EN marine collagen is excepted",
+  "ingredients": "Marine collagen",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "EN pork collagen casing is haram",
+  "ingredients": "Pork collagen casing",
+  "expect": "haram",
+  "reasons": 1
+ },
+ {
+  "name": "Real product 5027615046358: pork sausage with beef collagen casing",
+  "ingredients": "Water, Pork (29%), Rusk (Wheat Flour, Salt), Pork Rind, Beef (3%), Salt, Pork Fat, Dextrose, Yeast Extract, Stabiliser (Triphosphates), Sugar, Spices (Black Pepper, Ginger, Nutmeg), Preservative (Sodium Sulphite), Spice Extracts (Coriander, Nutmeg, Pepper), Antioxidant (Sodium Ascorbate), Herb Extract (Sage). Beef Collagen Casings (Collagen, Water, Cellulose).",
+  "expect": "haram"
+ },
+ {
+  "name": "ML pork meat",
+  "ingredients": "പന്നിയിറച്ചി",
+  "expect": "haram"
+ },
+ {
+  "name": "ML pork fat",
+  "ingredients": "പന്നിക്കൊഴുപ്പ്",
+  "expect": "haram"
+ },
+ {
+  "name": "ML gelatin",
+  "ingredients": "ജെലാറ്റിൻ",
+  "expect": "doubtful"
+ },
+ {
+  "name": "ML gelatin older chillu form",
+  "ingredients": "ജെലാറ്റിന്‍",
+  "expect": "doubtful"
+ },
+ {
+  "name": "ML alcoholic drink",
+  "ingredients": "മദ്യം",
+  "expect": "haram"
+ },
+ {
+  "name": "ML rum",
+  "ingredients": "റം",
+  "expect": "haram"
+ },
+ {
+  "name": "ML ethanol",
+  "ingredients": "എഥനോൾ",
+  "expect": "doubtful"
+ },
+ {
+  "name": "ML artificial colour is clean",
+  "ingredients": "കൃത്രിമ നിറം",
+  "expect": "no_forbidden"
+ },
+ {
+   "name": "EN sugar with E1517",
+   "ingredients": "sugar, E1517",
+   "expect": "doubtful"
+ },
+ {
+   "name": "EN sugar with humectant E1517",
+   "ingredients": "sugar, humectant (E1517)",
+   "expect": "doubtful"
+ },
+ {
+   "name": "EN sugar with E1505",
+   "ingredients": "sugar, E1505",
+   "expect": "no_forbidden"
+ },
+ {"name": "EL wine sauce (genitive)", "ingredients": "σάλτσα κρασιού", "found": ["κρασιου"], "expect": "haram"},
+ {"name": "EL alcoholic drinks", "ingredients": "οινοπνευματώδη ποτά", "expect": "haram"},
+ {"name": "EL ethanol", "ingredients": "αιθανόλη", "found": ["αιθανολη"], "expect": "doubtful"},
+ {"name": "EL οινόπνευμα is ethanol, not wine", "ingredients": "οινόπνευμα", "found": ["οινοπνευμα"], "expect": "doubtful"},
+ {"name": "EL wine vinegar is not wine", "ingredients": "ξίδι κρασιού", "expect": "no_forbidden"},
+ {"name": "EL wine vinegar (οίνου)", "ingredients": "ξύδι οίνου", "expect": "no_forbidden"},
+ {"name": "EL turkey ham", "ingredients": "ζαμπόν γαλοπούλα", "expect": "doubtful"},
+ {"name": "EL turkey ham (genitive)", "ingredients": "ζαμπόν γαλοπούλας", "expect": "doubtful"},
+ {"name": "EL turkey bacon", "ingredients": "μπέικον γαλοπούλας", "expect": "doubtful"},
+ {"name": "EL turkey ham, animal first", "ingredients": "γαλοπούλα ζαμπόν", "expect": "doubtful"},
+ {"name": "EL plain ham stays haram", "ingredients": "ζαμπόν", "expect": "haram"},
+ {"name": "EN triacetin (E1518 name) is doubtful (issue #147)", "ingredients": "triacetin, water", "found": ["triacetin"], "rules": ["animal-origin-additive"], "expect": "doubtful"},
+ {"name": "EN diacetin (E1518 name) is doubtful (issue #147)", "ingredients": "diacetin, water", "found": ["diacetin"], "rules": ["animal-origin-additive"], "expect": "doubtful"},
+ {"name": "EN monoacetin (E1518 name) is doubtful (issue #147)", "ingredients": "monoacetin, water", "found": ["monoacetin"], "rules": ["animal-origin-additive"], "expect": "doubtful"},
+ {"name": "EN glyceryl triacetate (E1518 name) is doubtful (issue #147)", "ingredients": "glyceryl triacetate, water", "found": ["glyceryl triacetate"], "rules": ["animal-origin-additive"], "expect": "doubtful"},
+ {"name": "EN glyceryl diacetate (E1518 name) is doubtful (issue #147)", "ingredients": "glyceryl diacetate, water", "found": ["glyceryl diacetate"], "rules": ["animal-origin-additive"], "expect": "doubtful"},
+ {"name": "EN E1518 stays doubtful, names match code (issue #147)", "ingredients": "E1518, water", "found": ["e1518"], "expect": "doubtful"},
+ {"name": "CS real product 20000233: lecitiny (obsahují sóju)", "ingredients": "Kakaová hmota, cukr, kakaové máslo, emulgátor: lecitiny (obsahují sóju).", "expect": "no_forbidden"},
+ {"name": "CS rye sourdough", "ingredients": "žitná mouka, voda, žitný kvas, sůl", "expect": "no_forbidden"},
+ {"name": "CS dried wheat sourdough", "ingredients": "pšeničná mouka, sušený pšeničný kvas, sůl", "expect": "no_forbidden"},
+ {"name": "CS chlebovy kvas stays doubtful", "ingredients": "chlebovy kvas", "expect": "doubtful"},
+ {"name": "KR soju stays haram", "ingredients": "soju, sugar", "expect": "haram"},
+ {"name": "EN in a soju glaze is not Czech 'and soy'", "ingredients": "chicken in a soju glaze, salt", "expect": "haram"},
+ {"name": "EN a soju and pepper reduction stays haram", "ingredients": "Glazed with a soju and pepper reduction", "expect": "haram"},
+ {"name": "CS může obsahovat ořechy a sóju stays clean", "ingredients": "Cukr, kakaové máslo. Může obsahovat ořechy a sóju.", "expect": "no_forbidden"},
+ {
+  "name": "CS gelatin (zelatina)",
+  "ingredients": "glukózový sirup, cukr, želatina, kyselina citronová",
+  "expect": "doubtful"
+ },
+ {
+  "name": "HR gelatin (zelatina)",
+  "ingredients": "šećer, glukozni sirup, želatina, limunska kiselina",
+  "expect": "doubtful"
+ },
+ {
+  "name": "DE Naturlab is animal rennet",
+  "ingredients": "Milch, Speisesalz, Naturlab, Säuerungskulturen",
+  "expect": "doubtful"
+ },
+{
+ "name": "VI pork bones",
+ "ingredients": "Xương heo, nước, muối",
+ "expect": "haram"
+},
+{
+ "name": "VI lard",
+ "ingredients": "Mỡ lợn, bột mì",
+ "expect": "haram"
+},
+{
+ "name": "VI ham",
+ "ingredients": "Giăm bông, bánh mì",
+ "expect": "haram"
+},
+{
+ "name": "VI gelatin",
+ "ingredients": "Đường, gelatin, hương dâu",
+ "expect": "doubtful"
+},
+{
+ "name": "VI gelatin from pork skin",
+ "ingredients": "Gelatin (da heo), đường",
+ "expect": "haram"
+},
+{
+ "name": "VI dark beer",
+ "ingredients": "Bia đen, đường",
+ "expect": "haram"
+},
+{
+ "name": "VI food alcohol",
+ "ingredients": "Cồn thực phẩm, nước, đường",
+ "expect": "doubtful"
+},
+{
+ "name": "VI men bia is brewer's yeast",
+ "ingredients": "Men bia, muối",
+ "expect": "no_forbidden"
+},
+{
+ "name": "VI lon is a can, not pork",
+ "ingredients": "Nước ngọt đóng lon: nước, đường, CO2",
+ "expect": "no_forbidden"
+},
+{
+ "name": "VI tôm con is not cồn",
+ "ingredients": "Tôm con, muối, ớt",
+ "expect": "no_forbidden"
+},
+ {
+  "name": "VI pork cake name, no pork: bánh da lợn",
+  "ingredients": "Bánh da lợn: bột năng, đậu xanh, nước cốt dừa, lá dứa",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "VI pork skin as an ingredient stays haram",
+  "ingredients": "Bánh mì, da lợn",
+  "expect": "haram"
+ },
+ {
+  "name": "VI chicken ham is meat, not pork",
+  "ingredients": "Giăm bông gà, muối",
+  "expect": "doubtful"
+ },
+ {
+  "name": "VI beef ham is meat, not pork",
+  "ingredients": "Giăm bông bò",
+  "expect": "doubtful"
+ },
+ {
+  "name": "VI lạp xưởng is a pork sausage",
+  "ingredients": "Lạp xưởng, đường",
+  "expect": "haram"
+ },
+ {
+  "name": "VI vegetarian lạp xưởng",
+  "ingredients": "Lạp xưởng chay",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "VI lean pork (nạc heo)",
+  "ingredients": "Nạc heo, nước mắm",
+  "expect": "haram"
+ },
+ {
+  "name": "VI pork blood (tiết heo)",
+  "ingredients": "Tiết heo, sả",
+  "expect": "haram"
+ },
+ {
+  "name": "VI pork crackling (tóp mỡ)",
+  "ingredients": "Tóp mỡ, hành phi",
+  "expect": "haram"
+ },
+ {
+  "name": "VI opening the can is not lard: khi mở lon",
+  "ingredients": "Nước, đường. Lắc đều trước khi mở lon",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "VI cồn alone in a list",
+  "ingredients": "Đường, cồn, hương liệu",
+  "expect": "doubtful"
+ },
+ {
+  "name": "ES con (with) is not Vietnamese cồn",
+  "ingredients": "Leche con cacao, azúcar",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "VI alcohol-free tea",
+  "ingredients": "Trà không cồn, đường",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "VI wine vinegar (giấm rượu vang)",
+  "ingredients": "Đường, giấm rượu vang",
+  "expect": "no_forbidden"
+ },
+ {
+  "name": "VI wine next to vinegar stays haram",
+  "ingredients": "Giấm rượu vang, rượu vang",
+  "expect": "haram"
+ },
+ {
+  "name": "VI chicken meat",
+  "ingredients": "Thịt gà, muối",
+  "expect": "doubtful"
+ },
+ {
+  "name": "VI vegetarian beef (thịt bò chay)",
+  "ingredients": "Thịt bò chay",
   "expect": "no_forbidden"
  }
 ]
