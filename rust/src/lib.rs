@@ -1,7 +1,7 @@
 use fancy_regex::{Regex, RegexBuilder, Captures};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::{collections::HashSet, sync::LazyLock};
+use std::{collections::{HashMap, HashSet}, sync::LazyLock};
 use unicode_normalization::UnicodeNormalization;
 
 static RULES: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("../rules.json")).expect("valid shared rules"));
@@ -86,16 +86,31 @@ fn scan(text: &str, additives: &[&str]) -> Vec<Reason> {
     }
     let codes = additives.iter().map(|a| a.replacen("en:","",1).replacen("fr:","",1)).collect::<Vec<_>>().join(" ");
     let target = format!("{} {}",text,normalize(&codes));
-    let mut seen = HashSet::new(); let mut reasons = Vec::new();
+    let mut matches = Vec::new();
     for (r,re) in arr(&RULES["rules"]).iter().zip(&COMPILED.rules) {
         for m in re.find_iter(&target) {
-            let mut found = m.expect("rule matching failed").as_str().trim().to_owned();
+            let m = m.expect("rule matching failed");
+            let mut found = m.as_str().trim().to_owned();
             for (pattern,replacement) in MARKER_RX.iter() { found=pattern.replace_all(&found,*replacement).into_owned(); }
             let level=st(&r["level"]).to_owned();
-            if seen.insert((level.clone(),found.clone())) { reasons.push(Reason { level,found,rule:st(&r["id"]).into(),explanation:r["explanation"].clone() }); }
+            matches.push((m.start(), m.end(), Reason { level,found,rule:st(&r["id"]).into(),explanation:r["explanation"].clone() }));
         }
     }
-    reasons
+    // Resolve containment per reading, then deduplicate in original rule order.
+    let mut ordered: Vec<_> = matches.iter().collect();
+    ordered.sort_by_key(|(start, end, _)| (*start, std::cmp::Reverse(*end)));
+    let mut furthest = HashMap::new();
+    let mut keep = HashSet::new();
+    for (start, end, reason) in ordered {
+        let _ = start;
+        if furthest.get(&reason.level).is_none_or(|previous| end > previous) {
+            furthest.insert(reason.level.clone(), *end);
+            keep.insert((reason.level.clone(), reason.found.clone()));
+        }
+    }
+    matches.into_iter().filter_map(|(_, _, reason)| {
+        keep.remove(&(reason.level.clone(), reason.found.clone())).then_some(reason)
+    }).collect()
 }
 fn search(ingredients: &str, additives: &[&str]) -> Vec<Reason> {
     let text=normalize(ingredients);
@@ -107,8 +122,9 @@ fn search(ingredients: &str, additives: &[&str]) -> Vec<Reason> {
         }
     }
     if reasons.iter().any(|r| r.level=="haram" && GELATIN_WORD_RX.is_match(&r.found).unwrap()) { reasons.retain(|r| !(r.level=="doubtful" && r.rule=="gelatin")); }
-    let all=reasons.clone();
-    reasons.retain(|r| !all.iter().any(|o| o.level==r.level && o.found.encode_utf16().count()>r.found.encode_utf16().count() && o.found.contains(&r.found)));
+    if reasons.iter().any(|r| r.level == "haram" && r.rule == "pork-collagen-casing" && r.found.contains("collagen") && r.found.contains("casing")) {
+        reasons.retain(|r| !(r.level == "doubtful" && r.rule == "collagen"));
+    }
     reasons
 }
 fn tag_code(s: &str) -> String { s.split_once(':').map(|(_,v)|v).unwrap_or(s).trim().to_lowercase() }
