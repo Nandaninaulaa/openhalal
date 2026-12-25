@@ -39,7 +39,7 @@ OpenHalal is the opposite:
 | `unknown` | No ingredient list. |
 
 - **Multilingual.** English, French, German, Dutch, Turkish, Spanish, Italian, Arabic, Somali and Bengali. Wine vinegar, alcohol-free, sugar alcohols, cocoa butter, fish gelatin and porcini mushrooms are handled as the false alarms they are.
-- **Same answer everywhere.** Python, JavaScript, [Dart](dart/README.md) and [Kotlin](kotlin/README.md) read the same rules and pass the same [test cases](tests/cases.json).
+- **Same answer everywhere.** Python, JavaScript, [Dart](dart/README.md), [Kotlin](kotlin/README.md) and [Swift](swift/README.md) read the same rules and pass the same [test cases](tests/cases.json).
 
 ## Install
 
@@ -191,9 +191,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled **good firs
 [Urdu & Persian](https://github.com/sTUNTOW/openhalal/issues/2) ·
 [Portuguese](https://github.com/sTUNTOW/openhalal/issues/3) ·
 [Polish, Russian & Bosnian](https://github.com/sTUNTOW/openhalal/issues/4) ·
-[Hindi](https://github.com/sTUNTOW/openhalal/issues/44) ·
 [Thai](https://github.com/sTUNTOW/openhalal/issues/45) ·
-[Bengali](https://github.com/sTUNTOW/openhalal/issues/14) ·
 [Swahili](https://github.com/sTUNTOW/openhalal/issues/15) ·
 [Albanian](https://github.com/sTUNTOW/openhalal/issues/16) ·
 [Hausa](https://github.com/sTUNTOW/openhalal/issues/17) ·
@@ -201,18 +199,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled **good firs
 [Kurdish](https://github.com/sTUNTOW/openhalal/issues/29) ·
 [Swedish, Danish & Norwegian](https://github.com/sTUNTOW/openhalal/issues/30) ·
 [Tamil](https://github.com/sTUNTOW/openhalal/issues/67) ·
-[Malayalam](https://github.com/sTUNTOW/openhalal/issues/68) ·
 [Tagalog / Filipino](https://github.com/sTUNTOW/openhalal/issues/69) ·
 [Yoruba](https://github.com/sTUNTOW/openhalal/issues/70) ·
-[Amharic](https://github.com/sTUNTOW/openhalal/issues/71) ·
-[Vietnamese](https://github.com/sTUNTOW/openhalal/issues/72) ·
-[Romanian](https://github.com/sTUNTOW/openhalal/issues/73) ·
-[Greek](https://github.com/sTUNTOW/openhalal/issues/74)
+[Romanian](https://github.com/sTUNTOW/openhalal/issues/73)
 
 **Developer?** Bring the same rules and tests to another platform:
-[Kotlin / Java](https://github.com/sTUNTOW/openhalal/issues/22) ·
-[Swift](https://github.com/sTUNTOW/openhalal/issues/23) ·
-[Dart / Flutter](https://github.com/sTUNTOW/openhalal/issues/7) ·
 [Go](https://github.com/sTUNTOW/openhalal/issues/32) ·
 [PHP / WooCommerce](https://github.com/sTUNTOW/openhalal/issues/33) ·
 [Browser extension](https://github.com/sTUNTOW/openhalal/issues/20) ·
@@ -252,12 +243,13 @@ Thank you to everyone who improved OpenHalal:
 - [@Harini-S-19](https://github.com/Harini-S-19): German *ganzen* (whole) is not Dutch geese (#141)
 - [@agrheanna-cmd](https://github.com/agrheanna-cmd): Malayalam: pork, alcohol and gelatin (#140)
 - [@Ashwandhika-R](https://github.com/Ashwandhika-R): collagen of unstated origin is doubtful, fish collagen stays clean (#143)
-- [@Anushri488](https://github.com/Anushri488): Hindi: more pork and alcohol words, and *free of* negations (#145, #150)
+- [@Anushri488](https://github.com/Anushri488): Hindi: more pork and alcohol words, meat, blood, rennet and carmine, and *free of*, *without* and *contains no* negations (#145, #150, #160, #165)
 - [@AnandPandey](https://github.com/AnandPandey): the HTTP API and Docker image, and E1517 is doubtful like E1518 (#151, #159)
 - [@hemant2186](https://github.com/hemant2186): shareable links and one-click test cases in the web demo (#149)
 - [@Susheyyy](https://github.com/Susheyyy): independent findings are no longer merged (#152)
 - [@mdabydeen](https://github.com/mdabydeen): Czech *sóju* and *kvas* false alarms, and the names of E1518 (#153, #156)
 - [@nikithabharath11-collab](https://github.com/nikithabharath11-collab): the Kotlin / Java and Dart / Flutter ports (#154, #155)
+- [@anjalimishra-0007](https://github.com/anjalimishra-0007): the Swift package for iOS and macOS (#163)
 - [@cxi09l](https://github.com/cxi09l): the web demo in French and Arabic (#157)
 - [@SharanyaVermaRaj](https://github.com/SharanyaVermaRaj): microbial rennet in Czech, Polish and German (#158)
 

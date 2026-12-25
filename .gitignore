@@ -18,6 +18,8 @@ dart/pubspec.lock
 kotlin/.gradle/
 kotlin/build/
 kotlin/.kotlin/
+swift/.build/
+swift/Sources/OpenHalal/Resources/rules.json
 
 rust/rules.json
 rust/target/

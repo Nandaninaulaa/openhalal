@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Hindi: *without X* and *contains no X* also clear meat, blood, rennet and carmine (मांस रहित, बिना मांस के, मांस के बिना, इसमें मांस नहीं है), and माँस, गौमांस, chicken (चिकन), mutton (मटन) and beef (बीफ) are found. Boneless meat (हड्डी के बिना मांस), alcohol without sugar, *not halal meat*, *no other meat* and *not an alcohol-free drink* keep their word; the spice mixes चिकन मसाला and मटन मसाला stay clean (issue #164), thanks to @Anushri488 (#165).
+- Swift package in `swift/` for iOS and macOS apps (issue #23), thanks to @anjalimishra-0007 (#163).
+- Greek wine in capitals (*ΟΙΝΟΣ*) is found on every platform. The Dart port missed it, because Dart does not write the final sigma (ς) when it lower-cases a word. Found while reviewing the Swift port (#163).
 - Hindi: meat, blood, rennet and carmine are found; microbial or plant rennet and health phrases such as *blood pressure* (रक्तचाप) stay clean (issue #138), thanks to @Anushri488 (#160).
 - Vietnamese: pork cuts, skin, bones, blood and *lạp xưởng*, ham (*giăm bông*), dark and draught beer, *cồn* (alcohol) and meat are found; brewer's yeast (*men bia*), the cake *bánh da lợn*, vegetarian versions and wine vinegar stay clean (issue #72), thanks to @samrudhichattar-blip (#162).
 - HTTP API and Docker image in `server/` (issue #21): `POST /check`, `GET /check/{barcode}` and `GET /health`, standard library only, with the shared `tests/cases.json` run through the API in CI, thanks to @AnandPandey (#159).
